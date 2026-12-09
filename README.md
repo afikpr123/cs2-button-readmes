@@ -6,9 +6,9 @@ Choose the button you want, then paste the example into the plugin that owns its
 | --- | --- | --- |
 | F3 | [Autobuy](F3/README.md) | Catch a press and optionally block autobuy before it runs. |
 | F4 | [Rebuy](F4/README.md) | Catch a press and optionally block rebuy before it runs. |
-| G | [Drop](G/README.md) | Catch a press and optionally block the server-side drop on the exact verified Linux x64 build. |
-| E | [Use](E/README.md) | Observe press, hold, repeat, and release while stock use runs. |
-| F | [Inspect](F/README.md) | Observe press, hold, repeat, and release while stock inspect runs. |
+| G | [Drop](G/README.md) | Block the server-side drop at the initial press on the verified Linux x64 build. Stock G exposes a press only. |
+| E | [Use and Hold E](E/README.md) | Run an action after a 500 ms hold, or observe press, repeat, and release. Stock use continues. |
+| F | [Inspect and Hold F](F/README.md) | Run an action after a 550 ms hold, or observe press, repeat, and release. Stock inspect continues. |
 | Space | [Jump](Space/README.md) | Observe the jump action. |
 | Ctrl | [Crouch](Ctrl/README.md) | Observe the crouch action. |
 | R | [Reload](R/README.md) | Observe the reload action. |

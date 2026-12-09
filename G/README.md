@@ -1,8 +1,14 @@
 # G · Drop
 
-Use this with your existing CounterStrikeSharp plugin to run a callback from the default G action, `drop`. The pre-hook can stop the authoritative server drop before weapon services run. The client can still briefly predict a drop locally. G provides a press only. The server receives a game action, so a player who rebound G can trigger this route with whichever key now runs `drop`.
+**The example blocks the server-side weapon drop as soon as your plugin accepts G.** The pre-hook returns `HookResult.Handled` before the game runs its weapon-drop handler. Your menu callback then runs on a server tick. The weapon stays in the player's inventory on the server. The client may briefly show its predicted drop before it reconciles with the server. The route follows the `drop` action if a player already uses a different key.
 
 This route was checked statically against CS2 1.42.0.1 on Linux x64, Steam build `27215354`, depot `2347773`, manifest `3928186611856118819`. It has no Windows hook and has yet to be tested with a live Linux client connection. [Linux depot manifests](https://steamdb.info/depot/2347773/manifests/)
+
+## What happens if the player holds G
+
+With stock bindings, both a tap and the start of a hold send the same `drop` command. CS2 gives this route no held state or key-up event. A timer started by `drop` would also fire after a tap, so it cannot implement a real Hold G.
+
+While the example owns G, it blocks the drop at the initial command for either gesture. A feature where tapping G drops the weapon and holding G opens a menu requires a client input source that reports both key-down and key-up. Stock [Hold E](../E/README.md) and [Hold F](../F/README.md) provide hold detection with the current bindings. [CS2 default bindings](https://github.com/SteamTracking/GameTracking-CS2/blob/master/game/csgo/cfg/user_keys_default.vcfg) · [Engine input flags](https://github.com/roflmuffin/CounterStrikeSharp/blob/v1.0.376/managed/CounterStrikeSharp.API/Generated/Schema/Enums/InputBitMask_t.g.cs)
 
 ## Paste into your plugin
 
@@ -215,6 +221,7 @@ internal sealed class GDropHook : IDisposable
                 player.PlayerPawn.Value is not { IsValid: true } currentPawn || currentPawn.Handle != address)
                 return HookResult.Continue;
 
+            // Handled skips the original server weapon-drop handler.
             return tryQueue(player) ? HookResult.Handled : HookResult.Continue;
         }
         catch (Exception ex)
@@ -260,4 +267,4 @@ internal sealed class GDropHook : IDisposable
 
 The stock client sends a predicted `drop` string before checking its weapon or buy zone. The normal CounterStrikeSharp command listener sees the ordinary client-command path. Both server paths converge at the Linux manual-drop entry, which accepts `void(CCSPlayerPawn*, const CCommand*)` and starts at ELF virtual address `0x1590AC0`. The loaded GNU Build ID is `d8713dfb1d58dbe9a7b47ae7a16410ef5351fc34`. The code checks it and the on-disk hash before installing the hook. After a CS2 update, keep the route inactive until the new binary, ABI and dispatch are verified. [Default CS2 bindings](https://github.com/SteamTracking/GameTracking-CS2/blob/master/game/csgo/cfg/user_keys_default.vcfg) · [Prediction message schema](https://github.com/SteamTracking/GameTracking-CS2/blob/master/Protobufs/netmessages.proto) · [CounterStrikeSharp client-command dispatch](https://github.com/roflmuffin/CounterStrikeSharp/blob/v1.0.376/src/core/managers/player_manager.cpp)
 
-On a test Linux server, try default G inside and outside a buy zone with an equipped rifle, with only a knife, and with no equipped weapon. With ownership active, check for one chat callback per press and no authoritative drop. With ownership inactive, verify that the rifle drops normally. Repeat across death, reconnect, round restart and plugin reload. The test requires no buy-rule or client bind changes.
+On a test Linux server, tap G and then try holding it with an equipped rifle. With ownership active, expect the same initial chat callback in both cases and verify that the rifle stays in inventory on the server. With ownership inactive, verify that the rifle drops normally. Repeat inside and outside a buy zone, with only a knife or no equipped weapon, and across death, reconnect, round restart and plugin reload.
