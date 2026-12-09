@@ -1,32 +1,50 @@
-# CS2 button input for CounterStrikeSharp plugins
+# CS2 Button Input Guides
 
-Choose the [Press README](README-PRESS.md) for an immediate action or the [Hold README](README-HOLD.md) for an action after a configurable delay. Both show what to paste into your existing plugin. The snippets target CounterStrikeSharp API **1.0.376** and **.NET 10**. A Linux server needs a CounterStrikeSharp host release compatible with its CS2 build.
+Add button shortcuts to an existing **CounterStrikeSharp** plugin. Use the C# examples to open a menu, trigger your own feature, or take over stock actions such as autobuy and weapon drop.
 
-## Per-button READMEs
+**[Press guide](README-PRESS.md)** · **[Hold guide](README-HOLD.md)** · [Button reference](#button-reference)
 
-| Default button | Press README | Hold README |
-| --- | --- | --- |
-| F3 (Autobuy) | [Press F3](F3/README.md) | [F3 hold limits](F3/README-HOLD.md) |
-| F4 (Rebuy) | [Press F4](F4/README.md) | [F4 hold limits](F4/README-HOLD.md) |
-| G (Drop) | [Press G and block the weapon drop](G/README.md) | [G hold limits](G/README-HOLD.md) |
-| E (Use) | [Press E](E/README.md) | [Hold E](E/README-HOLD.md) |
-| F (Inspect) | [Press F](F/README.md) | [Hold F](F/README-HOLD.md) |
-| Space (Jump) | [Press Space](Space/README.md) | [Hold Space](Space/README-HOLD.md) |
-| Ctrl (Crouch) | [Press Ctrl](Ctrl/README.md) | [Hold Ctrl](Ctrl/README-HOLD.md) |
-| R (Reload) | [Press R](R/README.md) | [Hold R](R/README-HOLD.md) |
-| Mouse 1 (Primary attack) | [Press Mouse 1](Mouse1/README.md) | [Hold Mouse 1](Mouse1/README-HOLD.md) |
-| Mouse 2 (Secondary attack) | [Press Mouse 2](Mouse2/README.md) | [Hold Mouse 2](Mouse2/README-HOLD.md) |
-| Tab (Scoreboard) | [Press Tab](Tab/README.md) | [Hold Tab](Tab/README-HOLD.md) |
+## Quick start
 
-**1–9, X, F1, F2 and F5 keep their stock behavior.** A weapon-slot action can send the selected weapon to the server. An empty slot can send nothing. F1/F2 are handled in the stock vote interface, and F5 takes a local screenshot. The menu should use its existing click handling for numbered rows.
+1. **Choose a button and when it should fire.** A press fires on the initial input. A hold waits for a threshold. For instance, the [Hold E example](E/README-HOLD.md) fires once after 500 ms.
+2. **Copy the helper into your plugin once.** Use the [press helper](#add-the-press-helper-for-f3-f4-or-g) for F3, F4, or G. Use the [sampled button helper](SAMPLED-BUTTONS.md) for the other buttons.
+3. **Connect your feature.** Follow the button guide to wire it into your existing `Load` and `Unload`. Replace the sample chat message with your menu method or other action, then test it on your server.
 
-The game sends actions according to the player's bindings and input focus. A menu that captures the cursor may change which actions the client sends. Test the open and close paths separately, especially while the cursor is visible. Each plugin should close its actual HUD and release any cursor capture when its menu closes, a player dies or disconnects, the round or map changes, configuration reloads, or the plugin unloads. Give each consuming action one owner across the server. For G, the supplied hook also prevents a second pasted copy from acquiring the same native route.
+The snippets live inside the plugin that uses them. They need .NET 10 and a CounterStrikeSharp host that supports your CS2 server build.
+
+## Button reference
+
+| Default button | CS2 action | Press | Hold |
+| --- | --- | --- | --- |
+| F3 | Autobuy | [Press F3](F3/README.md) | [F3 limits](F3/README-HOLD.md) |
+| F4 | Rebuy | [Press F4](F4/README.md) | [F4 limits](F4/README-HOLD.md) |
+| G | Drop weapon | [Press G](G/README.md) | [G limits](G/README-HOLD.md) |
+| E | Use | [Press E](E/README.md) | [Hold E](E/README-HOLD.md) |
+| F | Inspect | [Press F](F/README.md) | [Hold F](F/README-HOLD.md) |
+| Space | Jump | [Press Space](Space/README.md) | [Hold Space](Space/README-HOLD.md) |
+| Ctrl | Crouch | [Press Ctrl](Ctrl/README.md) | [Hold Ctrl](Ctrl/README-HOLD.md) |
+| R | Reload | [Press R](R/README.md) | [Hold R](R/README-HOLD.md) |
+| Mouse 1 | Primary attack | [Press Mouse 1](Mouse1/README.md) | [Hold Mouse 1](Mouse1/README-HOLD.md) |
+| Mouse 2 | Secondary attack | [Press Mouse 2](Mouse2/README.md) | [Hold Mouse 2](Mouse2/README-HOLD.md) |
+| Tab | Scoreboard | [Press Tab](Tab/README.md) | [Hold Tab](Tab/README-HOLD.md) |
+
+**Stock behavior.** F3, F4, and G expose a press only. Your plugin can block autobuy, rebuy, and the server-side weapon drop when it takes ownership of those actions. G requires the [verified Linux x64 build](G/README.md). The sampled buttons leave normal gameplay active. The guides follow the player's existing bindings and leave 1–9, X, F1, F2, and F5 alone.
+
+## Test your plugin
+
+- Try a tap, a hold, and a second input after release. For F3, F4, and G, also test with the plugin's capture disabled to check the stock action.
+- Test with your menu open and closed. A HUD cursor can change which actions CS2 sends. Release the cursor and clear pending input when the menu closes or the player session ends.
+
+The snippets compiled against CounterStrikeSharp API 1.0.376 and 1.0.380. The December F3, F4, and G routes were traced statically. Live Linux key delivery remains untested. [CS2 default bindings](https://github.com/SteamTracking/GameTracking-CS2/blob/master/game/csgo/cfg/user_keys_default.vcfg) · [CounterStrikeSharp 1.0.376](https://github.com/roflmuffin/CounterStrikeSharp/releases/tag/v1.0.376)
 
 ## Add the press helper for F3, F4 or G
 
-Paste this block once into a source file in the plugin that uses any of those three buttons. Plugins can each include a local copy. In the plugin class add `private readonly InputPulses _inputPulses = new();`, call `_inputPulses.Attach(this);` in the existing `Load` before registering the button, and call `_inputPulses.Stop();` in the existing `Unload`. Use the selected button's guide for its registration and removal.
+Paste the helper below into a file named `InputPulses.cs`. In your plugin class, add `private readonly InputPulses _inputPulses = new();`. Call `_inputPulses.Attach(this)` before registering the button in `Load`, and call `_inputPulses.Stop()` in `Unload`. The button guide supplies the remaining registration and cleanup code.
 
-Replace the sample callback with your existing menu method. The enabled predicate runs both in the input listener and before the deferred callback. Keep it to inexpensive state and permission checks. Put HUD changes and gameplay calls in the callback. On the game thread, call `_inputPulses.Forget(player.Slot)` when the relevant menu closes, or `_inputPulses.Reset()` on a plugin-specific configuration change. The helper resets on stock lifecycle events. Its default debounce is 150 ms per player and action.
+Keep the enabled check limited to state and permissions. Put menu changes in the callback, which runs on a server tick. On the game thread, call `_inputPulses.Forget(player.Slot)` when the menu closes and `_inputPulses.Reset()` when your configuration changes. The default debounce is 150 ms per player and action.
+
+<details>
+<summary>Show the copy-paste InputPulses helper</summary>
 
 ```csharp
 using System;
@@ -187,12 +205,4 @@ internal sealed class InputPulses
 }
 ```
 
-For E, F and the other sampled actions, use the separate [sampled input helper](SAMPLED-BUTTONS.md). A plugin can use both helpers when it needs both kinds of input.
-
-## Test your plugin
-
-- For F3/F4, test with and without a consuming handler, outside a buy zone, after buy time, and with buying disabled by the game mode.
-- For G, verify the build first, then test stock drop with no consuming handler. Test consumption with a droppable weapon, with a knife, and with no equipped weapon. Check whether the client briefly predicts a drop before the server corrects it.
-- For sampled actions, compare a tap with a long hold. Test release and repeat, then die or disconnect during a hold. Some client UIs stop forwarding gameplay input, and taps between server samples can be missed.
-
-The December F3, F4 and G routes were traced statically. The snippets compiled against CounterStrikeSharp APIs 1.0.376 and 1.0.380. Menu display, cursor release and physical-key delivery still need a live server test. [CS2 default bindings](https://github.com/SteamTracking/GameTracking-CS2/blob/master/game/csgo/cfg/user_keys_default.vcfg) · [CounterStrikeSharp 1.0.376](https://github.com/roflmuffin/CounterStrikeSharp/releases/tag/v1.0.376)
+</details>
