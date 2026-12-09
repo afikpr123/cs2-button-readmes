@@ -1,14 +1,18 @@
 # Press G · Drop
 
-**The example blocks the server-side weapon drop as soon as your plugin accepts G.** The pre-hook returns `HookResult.Handled` before the game runs its weapon-drop handler. Your menu callback then runs on a server tick. The weapon stays in the player's inventory on the server. The client may briefly show its predicted drop before it reconciles with the server. The route follows the `drop` action if a player already uses a different key.
+Open your menu or run another plugin action when a player presses default G. On the verified Linux build, the example blocks the server-side weapon drop as soon as your plugin accepts the action.
 
-This route was checked statically against CS2 1.42.0.1 on Linux x64, Steam build `27215354`, depot `2347773`, manifest `3928186611856118819`. It has no Windows hook and has yet to be tested with a live Linux client connection. [Linux depot manifests](https://steamdb.info/depot/2347773/manifests/)
+**[All buttons](../README.md#button-reference)** · **[Hold G](README-HOLD.md)**
 
-The same initial `drop` command arrives when a player starts holding G. See the [Hold G guide](README-HOLD.md) for the limits of stock hold detection.
+## Quick start
 
-## Paste into your plugin
+1. **Copy the helpers.** Add the common [InputPulses.cs](../README.md#add-the-press-helper-for-f3-f4-or-g) once. Expand the native helper below and paste it after your plugin class. Use a single G hook per server.
+2. **Register G.** Add the plugin members below. In `Load`, attach the pulse helper and call `InstallGInput()`. In `Unload`, call `RemoveGInput()` before stopping the pulse helper.
+3. **Connect your menu.** Replace the chat message in `OnGPressed` with your menu action. Make `CaptureG` return `false` whenever CS2 should handle the drop normally.
 
-Paste the [common `InputPulses` helper](../README.md) and field first. Merge these imports at the top of the same source file. This example targets CounterStrikeSharp API `1.0.376` and .NET 10.
+## Copy-paste example
+
+Merge these imports at the top of your plugin file. Add the field `private readonly InputPulses _inputPulses = new();` once inside the plugin class if you have not already added it.
 
 ```csharp
 using System;
@@ -22,7 +26,7 @@ using CounterStrikeSharp.API.Modules.Memory.DynamicFunctions;
 using Microsoft.Extensions.Logging;
 ```
 
-Add these members inside your existing `BasePlugin` subclass. In `Load`, call `_inputPulses.Attach(this)` once for your plugin and then `InstallGInput()`. In `Unload`, call `RemoveGInput()` before `_inputPulses.Stop()`. Use the same cleanup around any reload that replaces your capture settings. Keep your plugin's existing `Load` and `Unload` methods.
+Add these members inside your existing `BasePlugin` subclass. In `Load`, call `_inputPulses.Attach(this)` once and then `InstallGInput()`. In `Unload`, call `RemoveGInput()` before `_inputPulses.Stop()`. Use the same cleanup around any reload that replaces your capture settings.
 
 ```csharp
 private GDropHook? _gDropHook;
@@ -73,9 +77,12 @@ private static void OnGPressed(CCSPlayerController player)
 }
 ```
 
-`CaptureG` is the ownership or permission check. The sample owns G whenever a living player can use it. Return `false` when your feature should hand control back to CS2. Keep this predicate cheap and side-effect-free, since it can run inside the pre-hook. Put your real menu action in `OnGPressed`, which the common queue calls on the server tick.
+The sample owns G for living players. Keep `CaptureG` limited to side-effect-free state and permission checks. Put your actual menu action in `OnGPressed`, which runs on a server tick.
 
-Paste this class after your plugin class in the same namespace. Use one G detour per server, including detours supplied by other plugins. The helper prevents a second copy of this snippet from attaching in the same process. It also keeps the delegate alive until the native unhook succeeds.
+<details>
+<summary>Show the copy-paste Linux G hook</summary>
+
+Paste this class after your plugin class in the same namespace. The helper keeps the delegate alive until native unhook succeeds and prevents a second pasted copy from attaching in the same process.
 
 ```csharp
 internal sealed class GDropHook : IDisposable
@@ -259,8 +266,18 @@ internal sealed class GDropHook : IDisposable
 }
 ```
 
-## Why this hook and what to check
+</details>
 
-The stock client sends a predicted `drop` string before checking its weapon or buy zone. The normal CounterStrikeSharp command listener sees the ordinary client-command path. Both server paths converge at the Linux manual-drop entry, which accepts `void(CCSPlayerPawn*, const CCommand*)` and starts at ELF virtual address `0x1590AC0`. The loaded GNU Build ID is `d8713dfb1d58dbe9a7b47ae7a16410ef5351fc34`. The code checks it and the on-disk hash before installing the hook. After a CS2 update, keep the route inactive until the new binary, ABI and dispatch are verified. [Default CS2 bindings](https://github.com/SteamTracking/GameTracking-CS2/blob/master/game/csgo/cfg/user_keys_default.vcfg) · [Prediction message schema](https://github.com/SteamTracking/GameTracking-CS2/blob/master/Protobufs/netmessages.proto) · [CounterStrikeSharp client-command dispatch](https://github.com/roflmuffin/CounterStrikeSharp/blob/v1.0.376/src/core/managers/player_manager.cpp)
+## Test it
 
-On a test Linux server, tap G and then try holding it with an equipped rifle. With ownership active, expect the same initial chat callback in both cases and verify that the rifle stays in inventory on the server. With ownership inactive, verify that the rifle drops normally. Repeat inside and outside a buy zone, with only a knife or no equipped weapon, and across death, reconnect, round restart and plugin reload.
+- On a Linux test server, tap G and then hold it with an equipped rifle. With capture enabled, expect the same initial callback and verify the weapon stays in server inventory. The client may briefly show its predicted drop.
+- Disable capture and verify the rifle drops normally. Repeat inside and outside a buy zone. Check knife-only and no-equipped-weapon cases, death, reconnect, round restart, and plugin reload.
+
+This route was checked statically against CS2 1.42.0.1 on Linux x64, Steam build `27215354`, depot `2347773`, manifest `3928186611856118819`. The hook follows the player's `drop` action, including if they have rebound it. This helper applies to the verified Linux build. Live Linux input remains untested. [Linux depot manifests](https://steamdb.info/depot/2347773/manifests/)
+
+<details>
+<summary>Show the verified drop route</summary>
+
+The stock client sends a predicted `drop` string before checking its weapon or buy zone. The predicted and ordinary textual command paths converge at the Linux manual-drop entry, which accepts `void(CCSPlayerPawn*, const CCommand*)` and starts at ELF virtual address `0x1590AC0`. The pre-hook returns `HookResult.Handled` before weapon services run. The helper checks the loaded GNU Build ID `d8713dfb1d58dbe9a7b47ae7a16410ef5351fc34` and the on-disk SHA-256 before installation. A newer build needs its own static verification. [Default CS2 bindings](https://github.com/SteamTracking/GameTracking-CS2/blob/master/game/csgo/cfg/user_keys_default.vcfg) · [Prediction message schema](https://github.com/SteamTracking/GameTracking-CS2/blob/master/Protobufs/netmessages.proto) · [CounterStrikeSharp client-command dispatch](https://github.com/roflmuffin/CounterStrikeSharp/blob/v1.0.376/src/core/managers/player_manager.cpp)
+
+</details>

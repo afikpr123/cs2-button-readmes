@@ -1,10 +1,16 @@
 # Press Ctrl — Crouch
 
-The default binding is `+duck`. CounterStrikeSharp 1.0.376 exposes its sampled action level as `PlayerButtons.Duck`. Stock crouching remains active. A remap or toggle that changes how the player sends Duck also changes the phase timing. The callback follows the transmitted action level even when crouch animation or game rules prevent the expected movement.
+Run a plugin action on the first sampled **Ctrl** press. The default binding is `+duck`.
 
-## Add to your existing plugin
+**[All buttons](../README.md#button-reference)** · [Hold Ctrl](README-HOLD.md)
 
-Copy the shared helper once, then put this block in the `Load` integration in your existing plugin. Replace the chat line with your callback. [Sampled button helper](../SAMPLED-BUTTONS.md)
+## Quick start
+
+1. **Add the helper.** Copy the sampler and its lifecycle wiring into your plugin once. Use the helper's HUD cleanup steps if your menu captures the cursor. [Sampled button helper](../SAMPLED-BUTTONS.md)
+2. **Register the action.** Paste the block below into `Load` after creating `_sampled`.
+3. **Connect your feature.** Replace the sample chat line with your callback, then test on your server.
+
+## Copy-paste example
 
 ```csharp
 _sampled.Add(PlayerButtons.Duck, input =>
@@ -14,12 +20,9 @@ _sampled.Add(PlayerButtons.Duck, input =>
 });
 ```
 
-The callback fires on the first accepted down sample. Both a tap and the start of a hold can trigger it. A tap entirely between server samples can be missed. For a HUD-only action, pass the optional `enabled` predicate using the HUD's actual open and focused state. Call `_sampled.Forget(player.Slot)` when the HUD closes or loses focus.
+## Test it
 
-To wait for a hold, use the companion sample. To handle both phases, register this action once and check both phases in the same callback. [Hold Ctrl](README-HOLD.md)
+- Tap and expect one callback if the server samples the press. Release, then press again and keep holding. Expect one callback for that press. A tap entirely between ticks can be missed.
+- Compare the input with stock crouching during movement. The helper follows the action level even if movement is prevented. A toggle or remap can change that level independently of the physical key.
 
-## Live check
-
-Tap Ctrl and expect one callback if the press is sampled. Release, press again and keep holding. Expect one callback from that stroke. Compare the sampled action to the stock crouch animation during normal movement.
-
-[Default client bindings](https://github.com/SteamTracking/GameTracking-CS2/blob/master/game/csgo/cfg/user_keys_default.vcfg) · [CounterStrikeSharp 1.0.376 button flags](https://github.com/roflmuffin/CounterStrikeSharp/blob/v1.0.376/managed/CounterStrikeSharp.API/PlayerButtons.cs)
+This example observes `PlayerButtons.Duck` on a living pawn. [Default client bindings](https://github.com/SteamTracking/GameTracking-CS2/blob/master/game/csgo/cfg/user_keys_default.vcfg) · [CounterStrikeSharp 1.0.376 button flags](https://github.com/roflmuffin/CounterStrikeSharp/blob/v1.0.376/managed/CounterStrikeSharp.API/PlayerButtons.cs)

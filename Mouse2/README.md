@@ -1,25 +1,28 @@
-# Press Mouse2 — Secondary attack
+# Press Mouse 2 — Secondary attack
 
-The default binding is `+attack2`. CounterStrikeSharp 1.0.376 exposes its sampled action level as `PlayerButtons.Attack2`. The stock effect depends on equipment. The action may scope a rifle, use a knife's secondary attack or change how a grenade is thrown. Cursor capture or a stock UI can prevent a gameplay attack level from reaching the pawn.
+Run a plugin action on the first sampled **Mouse 2** press. The default binding is `+attack2`.
 
-## Add to your existing plugin
+**[All buttons](../README.md#button-reference)** · [Hold Mouse 2](README-HOLD.md)
 
-Copy the shared helper once, then put this block in the `Load` integration in your existing plugin. Replace the chat line with your callback. [Sampled button helper](../SAMPLED-BUTTONS.md)
+## Quick start
+
+1. **Add the helper.** Copy the sampler and its lifecycle wiring into your plugin once. Use the helper's HUD cleanup steps if your menu captures the cursor. [Sampled button helper](../SAMPLED-BUTTONS.md)
+2. **Register the action.** Paste the block below into `Load` after creating `_sampled`.
+3. **Connect your feature.** Replace the sample chat line with your callback, then test on your server.
+
+## Copy-paste example
 
 ```csharp
 _sampled.Add(PlayerButtons.Attack2, input =>
 {
     if (input.Phase == SampledButtons.Phase.Pressed)
-        input.Player.PrintToChat("Press Mouse2 received.");
+        input.Player.PrintToChat("Press Mouse 2 received.");
 });
 ```
 
-The callback fires on the first accepted down sample. Both a tap and the start of a hold can trigger it. A tap entirely between server samples can be missed. For a HUD-only action, pass the optional `enabled` predicate using the HUD's actual open and focused state. Call `_sampled.Forget(player.Slot)` when the HUD closes or loses focus.
+## Test it
 
-To wait for a hold, use the companion sample. To handle both phases, register this action once and check both phases in the same callback. [Hold Mouse2](README-HOLD.md)
+- Tap and expect one callback if the server samples the press. Release, then press again and keep holding. Expect one callback for that press. A tap entirely between ticks can be missed.
+- Try a scoped weapon or a knife, with and without HUD cursor capture. Stock secondary attack stays active. A stock UI or HUD cursor can change what the pawn receives.
 
-## Live check
-
-Tap Mouse2 and expect one callback if the press is sampled. Release, press again and keep holding. Expect one callback from that stroke. Try it with a scoped weapon or a knife. Compare the result with HUD cursor capture off and on.
-
-[Default client bindings](https://github.com/SteamTracking/GameTracking-CS2/blob/master/game/csgo/cfg/user_keys_default.vcfg) · [CounterStrikeSharp 1.0.376 button flags](https://github.com/roflmuffin/CounterStrikeSharp/blob/v1.0.376/managed/CounterStrikeSharp.API/PlayerButtons.cs)
+This example observes `PlayerButtons.Attack2` on a living pawn. [Default client bindings](https://github.com/SteamTracking/GameTracking-CS2/blob/master/game/csgo/cfg/user_keys_default.vcfg) · [CounterStrikeSharp 1.0.376 button flags](https://github.com/roflmuffin/CounterStrikeSharp/blob/v1.0.376/managed/CounterStrikeSharp.API/PlayerButtons.cs)

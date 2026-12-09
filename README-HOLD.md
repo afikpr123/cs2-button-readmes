@@ -1,24 +1,36 @@
-# Hold a CS2 button
+# Run a CS2 action after a hold
 
-Use these guides to run an action once after a button stays down. The hold duration is configurable. These examples observe the game's input state while the normal action continues.
+Open a menu or run another feature after the player keeps a button down for a configurable duration. The examples observe the game's input state while the normal action continues.
 
-| Button | Starting threshold | Guide |
+**[All buttons](README.md#button-reference)** · **[Press guide](README-PRESS.md)**
+
+## Quick start
+
+1. **Choose a supported button.** Each supported guide below includes its own copy-paste example.
+2. **Copy and connect the helper once.** Follow its setup for your plugin's `Load` and `Unload`. [Sampled button helper](SAMPLED-BUTTONS.md)
+3. **Paste the button registration.** Set the hold duration and replace the sample chat message with your menu or feature callback.
+
+## Button reference
+
+| Hold guide | Default action | Starting threshold |
 | --- | --- | --- |
-| E | 500 ms | [Hold E](E/README-HOLD.md) |
-| F | 550 ms | [Hold F](F/README-HOLD.md) |
-| Space | 350 ms | [Hold Space](Space/README-HOLD.md) |
-| Ctrl | 350 ms | [Hold Ctrl](Ctrl/README-HOLD.md) |
-| R | 350 ms | [Hold R](R/README-HOLD.md) |
-| Mouse 1 | 350 ms | [Hold Mouse 1](Mouse1/README-HOLD.md) |
-| Mouse 2 | 350 ms | [Hold Mouse 2](Mouse2/README-HOLD.md) |
-| Tab | 350 ms | [Hold Tab](Tab/README-HOLD.md) |
-| G | Unavailable with stock binds | [G hold limits and drop blocking](G/README-HOLD.md) |
-| F3 | Unavailable with stock binds | [F3 hold limits](F3/README-HOLD.md) |
-| F4 | Unavailable with stock binds | [F4 hold limits](F4/README-HOLD.md) |
+| [Hold E](E/README-HOLD.md) | Use | 500 ms |
+| [Hold F](F/README-HOLD.md) | Inspect | 550 ms |
+| [Hold Space](Space/README-HOLD.md) | Jump | 350 ms |
+| [Hold Ctrl](Ctrl/README-HOLD.md) | Crouch | 350 ms |
+| [Hold R](R/README-HOLD.md) | Reload | 350 ms |
+| [Hold Mouse 1](Mouse1/README-HOLD.md) | Primary attack | 350 ms |
+| [Hold Mouse 2](Mouse2/README-HOLD.md) | Secondary attack | 350 ms |
+| [Hold Tab](Tab/README-HOLD.md) | Scoreboard | 350 ms |
+| [G hold limits and drop blocking](G/README-HOLD.md) | Drop | Press only |
+| [F3 hold limits](F3/README-HOLD.md) | Autobuy | Press only |
+| [F4 hold limits](F4/README-HOLD.md) | Rebuy | Press only |
 
-## Add a hold action to your plugin
+G, F3, and F4 send a single stock command with no duration or release. Their Hold pages explain the limit and link to the working Press examples.
 
-Copy the [sampled button helper](SAMPLED-BUTTONS.md) and its lifecycle wiring once. In that wiring's `Load`, paste the registration from the button's Hold README. This example runs once after the server observes E down for 500 ms. Replace the chat line with your menu method.
+## Copy-paste example
+
+This example runs once after the server observes E down for 500 ms. Paste it into your existing `Load` after creating `_sampled` and before registering the tick listener. [Sampled button setup](SAMPLED-BUTTONS.md#wire-it-into-the-existing-plugin)
 
 ```csharp
 _sampled.Add(PlayerButtons.Use,
@@ -33,6 +45,10 @@ _sampled.Add(PlayerButtons.Use,
     });
 ```
 
-Test a short tap, a long hold, and a second hold after releasing. The callback should fire once per long hold. Compare behavior with the HUD cursor visible, since client focus can affect whether the action reaches the server.
+To use both modes on one button, add it once and handle both `Pressed` and `Held` in its callback. A press also fires at the start of a hold. [Press guide](README-PRESS.md)
 
-To use both modes on one button in one plugin, keep one `_sampled.Add` registration and handle both `Pressed` and `Held` in its callback. The press also fires at the start of a hold. [Press README](README-PRESS.md)
+## Test it
+
+Try a short tap, a hold past the threshold, and another hold after release. Expect one callback per long hold. Compare with the HUD cursor visible because client focus can affect delivery.
+
+The examples target CounterStrikeSharp API 1.0.376 and .NET 10. Live Linux key delivery remains untested.

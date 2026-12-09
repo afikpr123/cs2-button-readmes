@@ -1,10 +1,16 @@
 # Press E — Use
 
-The default binding is `+use`. CounterStrikeSharp 1.0.376 exposes its sampled action level as `PlayerButtons.Use`. The stock game can still use a door, pick up an item or interact with an objective. A client menu or the player's use settings may alter what reaches the pawn.
+Run a plugin action on the first sampled **E** press. The default binding is `+use`.
 
-## Add to your existing plugin
+**[All buttons](../README.md#button-reference)** · [Hold E](README-HOLD.md)
 
-Copy the shared helper once, then put this block in the `Load` integration in your existing plugin. Replace the chat line with your callback. [Sampled button helper](../SAMPLED-BUTTONS.md)
+## Quick start
+
+1. **Add the helper.** Copy the sampler and its lifecycle wiring into your plugin once. Use the helper's HUD cleanup steps if your menu captures the cursor. [Sampled button helper](../SAMPLED-BUTTONS.md)
+2. **Register the action.** Paste the block below into `Load` after creating `_sampled`.
+3. **Connect your feature.** Replace the sample chat line with your callback, then test on your server.
+
+## Copy-paste example
 
 ```csharp
 _sampled.Add(PlayerButtons.Use, input =>
@@ -14,12 +20,9 @@ _sampled.Add(PlayerButtons.Use, input =>
 });
 ```
 
-The callback fires on the first accepted down sample. Both a tap and the start of a hold can trigger it. A tap entirely between server samples can be missed. For a HUD-only action, pass the optional `enabled` predicate using the HUD's actual open and focused state. Call `_sampled.Forget(player.Slot)` when the HUD closes or loses focus.
+## Test it
 
-To wait for a hold, use the companion sample. To handle both phases, register this action once and check both phases in the same callback. [Hold E](README-HOLD.md)
+- Tap and expect one callback if the server samples the press. Release, then press again and keep holding. Expect one callback for that press. A tap entirely between ticks can be missed.
+- Check a door or objective separately. Stock use can still interact with the world. A game menu or the player's use settings can change what reaches the pawn.
 
-## Live check
-
-Tap E and expect one callback if the press is sampled. Release, press again and keep holding. Expect one callback from that stroke. Try it away from an interactable object, then near a door or objective to verify normal use.
-
-[Default client bindings](https://github.com/SteamTracking/GameTracking-CS2/blob/master/game/csgo/cfg/user_keys_default.vcfg) · [CounterStrikeSharp 1.0.376 button flags](https://github.com/roflmuffin/CounterStrikeSharp/blob/v1.0.376/managed/CounterStrikeSharp.API/PlayerButtons.cs)
+This example observes `PlayerButtons.Use` on a living pawn. [Default client bindings](https://github.com/SteamTracking/GameTracking-CS2/blob/master/game/csgo/cfg/user_keys_default.vcfg) · [CounterStrikeSharp 1.0.376 button flags](https://github.com/roflmuffin/CounterStrikeSharp/blob/v1.0.376/managed/CounterStrikeSharp.API/PlayerButtons.cs)

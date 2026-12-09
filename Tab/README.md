@@ -1,10 +1,16 @@
 # Press Tab — Scoreboard
 
-The default binding is `+showscores`. CounterStrikeSharp 1.0.376 exposes its sampled action level as `PlayerButtons.Scoreboard`. The scoreboard action uses engine bit 33. Stock scoreboard visibility and UI focus still apply. The helper only reports the action on a living pawn, so the scoreboard can appear for a spectator even though this snippet reports no input.
+Run a plugin action on the first sampled **Tab** press. The default binding is `+showscores`.
 
-## Add to your existing plugin
+**[All buttons](../README.md#button-reference)** · [Hold Tab](README-HOLD.md)
 
-Copy the shared helper once, then put this block in the `Load` integration in your existing plugin. Replace the chat line with your callback. [Sampled button helper](../SAMPLED-BUTTONS.md)
+## Quick start
+
+1. **Add the helper.** Copy the sampler and its lifecycle wiring into your plugin once. Use the helper's HUD cleanup steps if your menu captures the cursor. [Sampled button helper](../SAMPLED-BUTTONS.md)
+2. **Register the action.** Paste the block below into `Load` after creating `_sampled`.
+3. **Connect your feature.** Replace the sample chat line with your callback, then test on your server.
+
+## Copy-paste example
 
 ```csharp
 _sampled.Add(PlayerButtons.Scoreboard, input =>
@@ -14,12 +20,9 @@ _sampled.Add(PlayerButtons.Scoreboard, input =>
 });
 ```
 
-The callback fires on the first accepted down sample. Both a tap and the start of a hold can trigger it. A tap entirely between server samples can be missed. For a HUD-only action, pass the optional `enabled` predicate using the HUD's actual open and focused state. Call `_sampled.Forget(player.Slot)` when the HUD closes or loses focus.
+## Test it
 
-To wait for a hold, use the companion sample. To handle both phases, register this action once and check both phases in the same callback. [Hold Tab](README-HOLD.md)
+- Tap and expect one callback if the server samples the press. Release, then press again and keep holding. Expect one callback for that press. A tap entirely between ticks can be missed.
+- Try while alive, after death and with a stock overlay open. The stock scoreboard remains available. A spectator can open it without a living-pawn sample.
 
-## Live check
-
-Tap Tab and expect one callback if the press is sampled. Release, press again and keep holding. Expect one callback from that stroke. Try it while alive, after death and while a stock overlay owns input.
-
-[Default client bindings](https://github.com/SteamTracking/GameTracking-CS2/blob/master/game/csgo/cfg/user_keys_default.vcfg) · [CounterStrikeSharp 1.0.376 button flags](https://github.com/roflmuffin/CounterStrikeSharp/blob/v1.0.376/managed/CounterStrikeSharp.API/PlayerButtons.cs)
+This example observes `PlayerButtons.Scoreboard` on a living pawn. [Default client bindings](https://github.com/SteamTracking/GameTracking-CS2/blob/master/game/csgo/cfg/user_keys_default.vcfg) · [CounterStrikeSharp 1.0.376 button flags](https://github.com/roflmuffin/CounterStrikeSharp/blob/v1.0.376/managed/CounterStrikeSharp.API/PlayerButtons.cs)
