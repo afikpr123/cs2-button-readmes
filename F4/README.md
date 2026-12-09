@@ -1,6 +1,8 @@
-# F4 · Rebuy
+# Press F4 · Rebuy
 
 The default F4 binding is `rebuy`. Stock CS2 uses it to attempt to repurchase saved equipment. CounterStrikeSharp can observe the command and stop the server's purchase before it runs. Each command invocation is a press event with no held or released state. Any key bound to `rebuy` can trigger the callback. [CS2 default bindings](https://github.com/SteamTracking/GameTracking-CS2/blob/master/game/csgo/cfg/user_keys_default.vcfg)
+
+See the [Hold F4 guide](README-HOLD.md) for the limits of the stock action.
 
 ## Add it to your plugin
 

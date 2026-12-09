@@ -1,14 +1,10 @@
-# G · Drop
+# Press G · Drop
 
 **The example blocks the server-side weapon drop as soon as your plugin accepts G.** The pre-hook returns `HookResult.Handled` before the game runs its weapon-drop handler. Your menu callback then runs on a server tick. The weapon stays in the player's inventory on the server. The client may briefly show its predicted drop before it reconciles with the server. The route follows the `drop` action if a player already uses a different key.
 
 This route was checked statically against CS2 1.42.0.1 on Linux x64, Steam build `27215354`, depot `2347773`, manifest `3928186611856118819`. It has no Windows hook and has yet to be tested with a live Linux client connection. [Linux depot manifests](https://steamdb.info/depot/2347773/manifests/)
 
-## What happens if the player holds G
-
-With stock bindings, both a tap and the start of a hold send the same `drop` command. CS2 gives this route no held state or key-up event. A timer started by `drop` would also fire after a tap, so it cannot implement a real Hold G.
-
-While the example owns G, it blocks the drop at the initial command for either gesture. A feature where tapping G drops the weapon and holding G opens a menu requires a client input source that reports both key-down and key-up. Stock [Hold E](../E/README.md) and [Hold F](../F/README.md) provide hold detection with the current bindings. [CS2 default bindings](https://github.com/SteamTracking/GameTracking-CS2/blob/master/game/csgo/cfg/user_keys_default.vcfg) · [Engine input flags](https://github.com/roflmuffin/CounterStrikeSharp/blob/v1.0.376/managed/CounterStrikeSharp.API/Generated/Schema/Enums/InputBitMask_t.g.cs)
+The same initial `drop` command arrives when a player starts holding G. See the [Hold G guide](README-HOLD.md) for the limits of stock hold detection.
 
 ## Paste into your plugin
 

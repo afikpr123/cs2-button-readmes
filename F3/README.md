@@ -1,6 +1,8 @@
-# F3 · Autobuy
+# Press F3 · Autobuy
 
 The default F3 binding is `autobuy`. Stock CS2 uses it to attempt automatic purchases from the player's autobuy list. CounterStrikeSharp can observe the command and stop the server's purchase before it runs. Each command invocation is a press event with no held or released state. Any key bound to `autobuy` can trigger the callback. [CS2 default bindings](https://github.com/SteamTracking/GameTracking-CS2/blob/master/game/csgo/cfg/user_keys_default.vcfg)
+
+See the [Hold F3 guide](README-HOLD.md) for the limits of the stock action.
 
 ## Add it to your plugin
 

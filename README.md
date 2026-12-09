@@ -1,20 +1,22 @@
 # CS2 button input for CounterStrikeSharp plugins
 
-Choose the button you want, then paste the example into the plugin that owns its behavior. The snippets target CounterStrikeSharp API **1.0.376** and **.NET 10**. A Linux server needs a CounterStrikeSharp host release compatible with its CS2 build. These are source snippets for existing plugins.
+Choose the [Press README](README-PRESS.md) for an immediate action or the [Hold README](README-HOLD.md) for an action after a configurable delay. Both show what to paste into your existing plugin. The snippets target CounterStrikeSharp API **1.0.376** and **.NET 10**. A Linux server needs a CounterStrikeSharp host release compatible with its CS2 build.
 
-| Default button | Guide | What the server can do |
+## Per-button READMEs
+
+| Default button | Press README | Hold README |
 | --- | --- | --- |
-| F3 | [Autobuy](F3/README.md) | Catch a press and optionally block autobuy before it runs. |
-| F4 | [Rebuy](F4/README.md) | Catch a press and optionally block rebuy before it runs. |
-| G | [Drop](G/README.md) | Block the server-side drop at the initial press on the verified Linux x64 build. Stock G exposes a press only. |
-| E | [Use and Hold E](E/README.md) | Run an action after a 500 ms hold, or observe press, repeat, and release. Stock use continues. |
-| F | [Inspect and Hold F](F/README.md) | Run an action after a 550 ms hold, or observe press, repeat, and release. Stock inspect continues. |
-| Space | [Jump](Space/README.md) | Observe the jump action. |
-| Ctrl | [Crouch](Ctrl/README.md) | Observe the crouch action. |
-| R | [Reload](R/README.md) | Observe the reload action. |
-| Mouse 1 | [Primary attack](Mouse1/README.md) | Observe the primary attack action. |
-| Mouse 2 | [Secondary attack](Mouse2/README.md) | Observe the secondary attack action. |
-| Tab | [Scoreboard](Tab/README.md) | Observe the scoreboard action when its state reaches the server. |
+| F3 (Autobuy) | [Press F3](F3/README.md) | [F3 hold limits](F3/README-HOLD.md) |
+| F4 (Rebuy) | [Press F4](F4/README.md) | [F4 hold limits](F4/README-HOLD.md) |
+| G (Drop) | [Press G and block the weapon drop](G/README.md) | [G hold limits](G/README-HOLD.md) |
+| E (Use) | [Press E](E/README.md) | [Hold E](E/README-HOLD.md) |
+| F (Inspect) | [Press F](F/README.md) | [Hold F](F/README-HOLD.md) |
+| Space (Jump) | [Press Space](Space/README.md) | [Hold Space](Space/README-HOLD.md) |
+| Ctrl (Crouch) | [Press Ctrl](Ctrl/README.md) | [Hold Ctrl](Ctrl/README-HOLD.md) |
+| R (Reload) | [Press R](R/README.md) | [Hold R](R/README-HOLD.md) |
+| Mouse 1 (Primary attack) | [Press Mouse 1](Mouse1/README.md) | [Hold Mouse 1](Mouse1/README-HOLD.md) |
+| Mouse 2 (Secondary attack) | [Press Mouse 2](Mouse2/README.md) | [Hold Mouse 2](Mouse2/README-HOLD.md) |
+| Tab (Scoreboard) | [Press Tab](Tab/README.md) | [Hold Tab](Tab/README-HOLD.md) |
 
 **1–9, X, F1, F2 and F5 keep their stock behavior.** A weapon-slot action can send the selected weapon to the server. An empty slot can send nothing. F1/F2 are handled in the stock vote interface, and F5 takes a local screenshot. The menu should use its existing click handling for numbered rows.
 
