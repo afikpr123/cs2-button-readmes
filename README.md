@@ -1,6 +1,6 @@
 # CS2 Button Input Guides
 
-Add button shortcuts to an existing **CounterStrikeSharp** plugin. Use the C# examples to open a menu, trigger your own feature, or take over stock actions such as autobuy and weapon drop.
+Detect stock key presses and supported holds in **Counter-Strike 2 (CS2)** with C# examples for existing **CounterStrikeSharp** plugins. Use them to open a `custom_hud_layout` menu, trigger a feature, or intercept actions such as autobuy and weapon drop. Players can keep their existing keybinds.
 
 **[Press guide](README-PRESS.md)** · **[Hold guide](README-HOLD.md)** · [Button reference](#button-reference)
 
@@ -11,6 +11,12 @@ Add button shortcuts to an existing **CounterStrikeSharp** plugin. Use the C# ex
 3. **Connect your feature.** Follow the button guide to wire it into your existing `Load` and `Unload`. Replace the sample chat message with your menu method or other action, then test it on your server.
 
 The snippets live inside the plugin that uses them. They need .NET 10 and a CounterStrikeSharp host that supports your CS2 server build.
+
+## Use with an AI coding assistant
+
+Give your assistant the [plain-text guide index](https://raw.githubusercontent.com/afikpr123/cs2-button-readmes/main/llms.txt) and tell it which key you want, whether it should fire on press or hold, and which CS2 server build you use. Tools that open the repository can also read the [coding agent guide](AGENTS.md).
+
+> Use these guides to add a 500 ms hold on the stock E action to my CounterStrikeSharp plugin. Call my existing menu opener and keep normal Use behavior.
 
 ## Button reference
 

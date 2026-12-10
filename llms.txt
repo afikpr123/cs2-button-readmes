@@ -1,0 +1,23 @@
+# CS2 Button Input Guides
+
+> Copy-paste C# examples for Counter-Strike 2 (CS2) dedicated servers and existing CounterStrikeSharp plugins. Detect stock key presses and supported holds for custom_hud_layout menus and other plugin actions. Players can keep their existing binds.
+
+CS2 transmits game actions. E, F, Space, Ctrl, R, Mouse 1, Mouse 2, and Tab support sampled presses and holds. F3 (autobuy), F4 (rebuy), G (drop), comma (buyammo1), and period (buyammo2) are press-only in these guides. Comma and period do not report separate shifted symbols. The G hook is specific to the verified Linux x64 CS2 1.42.0.1 binary, Steam build 27215354.
+
+The C# snippets compiled with .NET 10 and CounterStrikeSharp API 1.0.376 and 1.0.380. Live server receipt was confirmed for buyammo1 and buyammo2. Plugin callback delivery still needs a live check. F3, F4, and G were verified by static analysis.
+
+## Start here
+
+- [Quick start, key mappings, and InputPulses helper](https://raw.githubusercontent.com/afikpr123/cs2-button-readmes/main/README.md)
+- [Button-by-button press examples](https://raw.githubusercontent.com/afikpr123/cs2-button-readmes/main/README-PRESS.md)
+- [Hold examples, durations, and press-only limits](https://raw.githubusercontent.com/afikpr123/cs2-button-readmes/main/README-HOLD.md)
+- [Sampled button helper and HUD cleanup](https://raw.githubusercontent.com/afikpr123/cs2-button-readmes/main/SAMPLED-BUTTONS.md)
+- [Coding agent guide and verification status](https://raw.githubusercontent.com/afikpr123/cs2-button-readmes/main/AGENTS.md)
+
+## Command and drop inputs
+
+- [F3 / autobuy pre-command listener](https://raw.githubusercontent.com/afikpr123/cs2-button-readmes/main/F3/README.md)
+- [F4 / rebuy pre-command listener](https://raw.githubusercontent.com/afikpr123/cs2-button-readmes/main/F4/README.md)
+- [G / Linux drop pre-hook and weapon drop blocking](https://raw.githubusercontent.com/afikpr123/cs2-button-readmes/main/G/README.md)
+- [Comma / buyammo1 pre-command listener](https://raw.githubusercontent.com/afikpr123/cs2-button-readmes/main/Comma/README.md)
+- [Period / buyammo2 pre-command listener](https://raw.githubusercontent.com/afikpr123/cs2-button-readmes/main/Period/README.md)
