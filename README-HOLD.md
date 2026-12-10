@@ -25,8 +25,10 @@ Open a menu or run another feature after the player keeps a button down for a co
 | [G hold limits and drop blocking](G/README-HOLD.md) | Drop | Press only |
 | [F3 hold limits](F3/README-HOLD.md) | Autobuy | Press only |
 | [F4 hold limits](F4/README-HOLD.md) | Rebuy | Press only |
+| [Comma hold limits](Comma/README-HOLD.md) | `buyammo1` | Press only |
+| [Period hold limits](Period/README-HOLD.md) | `buyammo2` | Press only |
 
-G, F3, and F4 send a single stock command with no duration or release. Their Hold pages explain the limit and link to the working Press examples.
+G, F3, F4, comma, and period send a command with no duration or release. Their Hold pages explain the limit and link to the Press examples.
 
 ## Copy-paste example
 

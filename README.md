@@ -7,7 +7,7 @@ Add button shortcuts to an existing **CounterStrikeSharp** plugin. Use the C# ex
 ## Quick start
 
 1. **Choose a button and when it should fire.** A press fires on the initial input. A hold waits for a threshold. For instance, the [Hold E example](E/README-HOLD.md) fires once after 500 ms.
-2. **Copy the helper into your plugin once.** Use the [press helper](#add-the-press-helper-for-f3-f4-or-g) for F3, F4, or G. Use the [sampled button helper](SAMPLED-BUTTONS.md) for the other buttons.
+2. **Copy the helper into your plugin once.** Use the [press helper](#add-the-press-helper-for-f3-f4-or-g) for F3, F4, G, comma, and period. Use the [sampled button helper](SAMPLED-BUTTONS.md) for the other buttons.
 3. **Connect your feature.** Follow the button guide to wire it into your existing `Load` and `Unload`. Replace the sample chat message with your menu method or other action, then test it on your server.
 
 The snippets live inside the plugin that uses them. They need .NET 10 and a CounterStrikeSharp host that supports your CS2 server build.
@@ -19,6 +19,8 @@ The snippets live inside the plugin that uses them. They need .NET 10 and a Coun
 | F3 | Autobuy | [Press F3](F3/README.md) | [F3 limits](F3/README-HOLD.md) |
 | F4 | Rebuy | [Press F4](F4/README.md) | [F4 limits](F4/README-HOLD.md) |
 | G | Drop weapon | [Press G](G/README.md) | [G limits](G/README-HOLD.md) |
+| Comma (`,` / `<`) | `buyammo1` | [Press comma](Comma/README.md) | [Comma limits](Comma/README-HOLD.md) |
+| Period (`.` / `>`) | `buyammo2` | [Press period](Period/README.md) | [Period limits](Period/README-HOLD.md) |
 | E | Use | [Press E](E/README.md) | [Hold E](E/README-HOLD.md) |
 | F | Inspect | [Press F](F/README.md) | [Hold F](F/README-HOLD.md) |
 | Space | Jump | [Press Space](Space/README.md) | [Hold Space](Space/README-HOLD.md) |
@@ -28,18 +30,18 @@ The snippets live inside the plugin that uses them. They need .NET 10 and a Coun
 | Mouse 2 | Secondary attack | [Press Mouse 2](Mouse2/README.md) | [Hold Mouse 2](Mouse2/README-HOLD.md) |
 | Tab | Scoreboard | [Press Tab](Tab/README.md) | [Hold Tab](Tab/README-HOLD.md) |
 
-**Stock behavior.** F3, F4, and G expose a press only. Your plugin can block autobuy, rebuy, and the server-side weapon drop when it takes ownership of those actions. G requires the [verified Linux x64 build](G/README.md). The sampled buttons leave normal gameplay active. The guides follow the player's existing bindings and leave 1–9, X, F1, F2, and F5 alone.
+**Stock behavior.** F3, F4, G, comma, and period are press-only inputs. Your plugin can block autobuy, rebuy, and the server-side weapon drop when it takes ownership of those actions. G requires the [verified Linux x64 build](G/README.md). The sampled buttons leave normal gameplay active. The guides follow the player's existing bindings and leave 1–9, X, F1, F2, and F5 alone.
 
 ## Test your plugin
 
 - Try a tap, a hold, and a second input after release. For F3, F4, and G, also test with the plugin's capture disabled to check the stock action.
 - Test with your menu open and closed. A HUD cursor can change which actions CS2 sends. Release the cursor and clear pending input when the menu closes or the player session ends.
 
-The snippets compiled against CounterStrikeSharp API 1.0.376 and 1.0.380. The December F3, F4, and G routes were traced statically. Live Linux key delivery remains untested. [CS2 default bindings](https://github.com/SteamTracking/GameTracking-CS2/blob/master/game/csgo/cfg/user_keys_default.vcfg) · [CounterStrikeSharp 1.0.376](https://github.com/roflmuffin/CounterStrikeSharp/releases/tag/v1.0.376)
+The snippets compiled against CounterStrikeSharp API 1.0.376 and 1.0.380. A live test confirmed that comma and period reached the server. The December F3, F4, and G routes were traced statically and still need a live Linux test. [CS2 default bindings](https://github.com/SteamTracking/GameTracking-CS2/blob/master/game/csgo/cfg/user_keys_default.vcfg) · [CounterStrikeSharp 1.0.376](https://github.com/roflmuffin/CounterStrikeSharp/releases/tag/v1.0.376)
 
 ## Add the press helper for F3, F4 or G
 
-Paste the helper below into a file named `InputPulses.cs`. In your plugin class, add `private readonly InputPulses _inputPulses = new();`. Call `_inputPulses.Attach(this)` before registering the button in `Load`, and call `_inputPulses.Stop()` in `Unload`. The button guide supplies the remaining registration and cleanup code.
+Use this same helper for comma and period. Paste it into a file named `InputPulses.cs`. In your plugin class, add `private readonly InputPulses _inputPulses = new();`. Call `_inputPulses.Attach(this)` before registering the button in `Load`, and call `_inputPulses.Stop()` in `Unload`. The button guide supplies the remaining registration and cleanup code.
 
 Keep the enabled check limited to state and permissions. Put menu changes in the callback, which runs on a server tick. On the game thread, call `_inputPulses.Forget(player.Slot)` when the menu closes and `_inputPulses.Reset()` when your configuration changes. The default debounce is 150 ms per player and action.
 
